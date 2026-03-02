@@ -1,0 +1,20 @@
+<Project Sdk="Aspire.AppHost.Sdk/13.1.0">
+
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <UserSecretsId>7acb900d-3c1d-4967-83cd-2ebd08a6a325</UserSecretsId>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\backend\Affiliates.Api\Affiliates.Api.csproj" />
+      <ProjectReference Include="..\backend\Affiliates.Notifications\Affiliates.Notifications.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <PackageReference Include="Aspire.Hosting.RabbitMQ" Version="13.1.2" />
+    </ItemGroup>
+
+</Project>

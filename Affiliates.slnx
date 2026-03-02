@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="src/Affiliates.AppHost/Affiliates.AppHost.csproj" />
+  <Project Path="src/backend/Affiliates.Api/Affiliates.Api.csproj" />
+  <Project Path="src/backend/Affiliates.Notifications/Affiliates.Notifications.csproj" />
+  <Project Path="src/backend/Affiliates.ServiceDefaults/Affiliates.ServiceDefaults.csproj" />
+</Solution>

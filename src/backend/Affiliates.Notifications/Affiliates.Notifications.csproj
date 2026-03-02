@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk.Worker">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <Nullable>enable</Nullable>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <UserSecretsId>dotnet-Affiliates.Notifications-5ff2cbb6-889c-44cf-b713-0ee8758b895a</UserSecretsId>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Aspire.RabbitMQ.Client" Version="13.1.2" />
+        <PackageReference Include="DotNetCore.CAP.Dashboard" Version="10.0.1" />
+        <PackageReference Include="DotNetCore.CAP.RabbitMQ" Version="10.0.1" />
+        <PackageReference Include="DotNetCore.CAP.Sqlite" Version="10.0.0" />
+        <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.2"/>
+        <PackageReference Include="Trellis.Results" Version="3.0.0-alpha.95" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\Affiliates.ServiceDefaults\Affiliates.ServiceDefaults.csproj" />
+    </ItemGroup>
+</Project>
