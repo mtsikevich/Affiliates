@@ -1,36 +1,18 @@
-using DotNetCore.CAP;
+using Affiliates.Notifications;
+using Paramore.Brighter;
 
 var builder = Host.CreateApplicationBuilder(args);
 builder.AddServiceDefaults();
 builder.AddRabbitMQClient("rabbit");
-builder.Services.AddCap(options =>
-{
-    options.UseRabbitMQ(mqOptions =>
-    {
-        var uri = new Uri(builder.Configuration.GetConnectionString("rabbit"));
-
-        mqOptions.HostName = uri.Host;
-        mqOptions.Port = uri.Port;
-        mqOptions.UserName = builder.Configuration.GetSection("RABBIT_USERNAME").Get<string>();
-        mqOptions.Password = builder.Configuration.GetSection("RABBIT_PASSWORD").Get<string>(); 
-        
-        mqOptions.ExchangeName = "affiliates-exchange";
-    });
-    options.DefaultGroupName = "notifications";
-    options.UseSqlite("Data Source=databases.db");
-});
-builder.Services.AddSingleton<MessageHandler>();
 var host = builder.Build();
 host.Run();
 
 
-public class MessageHandler : ICapSubscribe
+public class AffiliateCreatedHandler(ILogger<AffiliateCreatedHandler> logger) : RequestHandlerAsync<AffiliateCreated>
 {
-    [CapSubscribe("test")]
-    public async Task Handle(Message message)
+    public override Task<AffiliateCreated> HandleAsync(AffiliateCreated command, CancellationToken cancellationToken = new CancellationToken())
     {
-        Console.WriteLine($"Received message: {message.Name}");
+        logger.LogInformation("Affiliate created: {Name} ({Code})", command.Name, command.Code);
+        return Task.FromResult(command);
     }
 }
-
-public record Message(string Name);

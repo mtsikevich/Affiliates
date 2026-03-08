@@ -1,32 +1,79 @@
-using DotNetCore.CAP;
+using System.Text.Json.Serialization;
+using Affiliates.Api;
+using Paramore.Brighter;
+using Paramore.Brighter.Extensions.DependencyInjection;
+using Paramore.Brighter.JsonConverters;
+using Paramore.Brighter.MessagingGateway.RMQ.Async;
+using Paramore.Brighter.ServiceActivator.Extensions.DependencyInjection;
+using Trellis;
+using Trellis.Asp;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.AddServiceDefaults();
 builder.AddRabbitMQClient("rabbit");
-builder.Services.AddCap(options =>
+var rmqConnection = new RmqMessagingGatewayConnection
 {
-    options.UseRabbitMQ(mqOptions =>
-    {
-        var uri = new Uri(builder.Configuration.GetConnectionString("rabbit"));
+    AmpqUri = new AmqpUriSpecification(new Uri(builder.Configuration.GetConnectionString("rabbit"))),
+    Exchange = new Exchange("affiliates")
+};
+builder.Services.AddBrighter(options =>
+{
+    options.HandlerLifetime = ServiceLifetime.Scoped;
+})
+.AddProducers(configuration =>
+{
+    configuration.ProducerRegistry = new RmqProducerRegistryFactory(rmqConnection,
+        [
+            new RmqPublication
+            {
+                Topic = new RoutingKey(nameof(AffiliateCreated)),
+                RequestType = typeof(AffiliateCreated),
+                WaitForConfirmsTimeOutInMilliseconds = 1000,
+                MakeChannels = OnMissingChannel.Create
+            }
+        ]).Create();
+}).AutoFromAssemblies([ typeof(AffiliateCreated).Assembly]);
 
-        mqOptions.HostName = uri.Host;
-        mqOptions.Port = uri.Port;
-        mqOptions.UserName = builder.Configuration.GetSection("RABBIT_USERNAME").Get<string>();
-        mqOptions.Password = builder.Configuration.GetSection("RABBIT_PASSWORD").Get<string>(); 
-        
-        mqOptions.ExchangeName = "affiliates-exchange";
-    });
-    options.DefaultGroupName = "producer";
-    options.UseSqlite("Data Source=database.db");
-});
+builder.Services.AddConsumers(options =>
+{
+    options.DefaultChannelFactory = new ChannelFactory(new RmqMessageConsumerFactory(rmqConnection));
+    options.Subscriptions =
+    [
+        new RmqSubscription<AffiliateCreated>(
+            subscriptionName: new SubscriptionName("AffiliateCreatedConsumer"),
+            channelName: new ChannelName("AffiliateCreatedChannel"),
+            routingKey: new RoutingKey(nameof(AffiliateCreated)),
+            messagePumpType: MessagePumpType.Proactor,
+            timeOut: TimeSpan.FromMilliseconds(200),
+            isDurable: true,
+            makeChannels: OnMissingChannel.Create)
+    ];
+}).AutoFromAssemblies();
 
 var app = builder.Build();
 
-app.MapGet("/", async (ICapPublisher capPublisher) =>
+app.MapGet("/", (IAmACommandProcessor commandProcessor) => 
+    Affiliate.TryCreate(AffiliateName.Create("John Doe"), AffiliateCode.TryCreate("A3324").Value)
+        .TapAsync(a => commandProcessor.SendAsync(
+            new AffiliateCreated(a.Name, a.Code, DateTime.UtcNow)
+            {
+                Id = Id.Random()
+            }))
+        .ToHttpResultAsync());
+
+var affiliatesGroup = app.MapGroup("/affiliates");
+affiliatesGroup.MapGet("/register", () =>
 {
-    await capPublisher.PublishAsync("test", new Message("test message"));
+    
 });
 
 app.Run();
 
-public record Message(string Name);
+public class AffiliateCreatedHandler(ILogger<AffiliateCreatedHandler> logger) : RequestHandlerAsync<AffiliateCreated>
+{
+    public override Task<AffiliateCreated> HandleAsync(AffiliateCreated command, CancellationToken cancellationToken = new CancellationToken())
+    {
+        logger.LogInformation("Affiliate created: {Name} ({Code})", command.Name, command.Code);
+        return Task.FromResult(command);
+    }
+}

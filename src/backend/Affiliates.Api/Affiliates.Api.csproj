@@ -8,11 +8,17 @@
 
     <ItemGroup>
       <PackageReference Include="Aspire.RabbitMQ.Client" Version="13.1.2" />
-      <PackageReference Include="DotNetCore.CAP.Dashboard" Version="10.0.1" />
-      <PackageReference Include="DotNetCore.CAP.RabbitMQ" Version="10.0.1" />
-      <PackageReference Include="DotNetCore.CAP.Sqlite" Version="10.0.0" />
-      <PackageReference Include="Trellis.DomainDrivenDesign" Version="3.0.0-alpha.95" />
-      <PackageReference Include="Trellis.Results" Version="3.0.0-alpha.95" />
+      <PackageReference Include="Paramore.Brighter.MessagingGateway.RMQ.Async" Version="10.3.0" />
+      <PackageReference Include="Paramore.Brighter.ServiceActivator.Extensions.DependencyInjection" Version="10.3.0" />
+      <PackageReference Include="Paramore.Brighter.ServiceActivator.Extensions.Hosting" Version="10.3.0" />
+      <PackageReference Include="Trellis.Analyzers" Version="3.0.0-alpha.100" />
+      <PackageReference Include="Trellis.Asp" Version="3.0.0-alpha.100" />
+      <PackageReference Include="Trellis.AspSourceGenerator" Version="3.0.0-alpha.100" />
+      <PackageReference Include="Trellis.DomainDrivenDesign" Version="3.0.0-alpha.100" />
+      <PackageReference Include="Trellis.Primitives" Version="3.0.0-alpha.100" />
+      <PackageReference Include="Trellis.Primitives.Generator" Version="3.0.0-alpha.100" />
+      <PackageReference Include="Trellis.Results" Version="3.0.0-alpha.100" />
+      <PackageReference Include="Trellis.Stateless" Version="3.0.0-alpha.100" />
     </ItemGroup>
 
     <ItemGroup>
